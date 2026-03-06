@@ -52,10 +52,13 @@ int main(void) {
         int x = 0;
         if (!scan_int(c2, &x)) break;
 
-        int signed_val = (op == '-') ? -x : x;
-
-        // ADD xx (03xx)  ※負数は2の補数で8bit化
-        printf("03%02x\n", (uint8_t)signed_val);
+        if (op == '-') {
+            // SUB xx (04xx)
+            printf("04%02x\n", (uint8_t)x);
+        } else if(op == '+') {
+            // ADD xx (03xx)
+            printf("03%02x\n", (uint8_t)x);
+        }
     }
 
     // OUT (0200)

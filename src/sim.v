@@ -35,6 +35,11 @@ module sim;
           $display("%02x", display_reg);
         end
 
+        8'h04: begin
+          // SUB xx : reg0 -= xx
+          reg0 = reg0 - insn[7:0];
+        end
+        
         default: begin
 
         end
