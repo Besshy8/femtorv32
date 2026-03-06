@@ -8,3 +8,14 @@ Aim to create original ISA and compiler.
 
 ### Enviroment
 - Icarus Verilog / SystemVerilog
+
+### Instruction
+- 16bit instruction
+
+|Mnemonic|Machine code|Explanation|
+|:------:|:----------:|:---------:|
+| MOV xx | 0x01xx     | load xx to reg0|
+| OUT    | 0x02xx     | display reg0 value|
+| ADD xx | 0x03xx     | add xx to reg0|
+| SUB xx | 0x04xx     | substruct xx from reg0|
+###### xx is any 8bit value
