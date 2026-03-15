@@ -39,6 +39,11 @@ module sim;
           // SUB xx : reg0 -= xx
           reg0 = reg0 - insn[7:0];
         end
+
+        8'h05: begin
+          // MUL xx : reg *= xx
+          reg0 = reg0 * insn[7:0];
+        end
         
         default: begin
 
