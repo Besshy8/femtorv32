@@ -27,7 +27,7 @@ static int scan_int(int first_c, int *out) {
 static int scan_op_or_eof(char *out_op) {
     int c = skip_spaces();
     if (c == EOF) return 0;
-    if (c == '+' || c == '-') { *out_op = (char)c; return 1; }
+    if (c == '+' || c == '-' || c == '*') { *out_op = (char)c; return 1; }
     ungetc(c, stdin);
     return 0;
 }
@@ -58,6 +58,9 @@ int main(void) {
         } else if(op == '+') {
             // ADD xx (03xx)
             printf("03%02x\n", (uint8_t)x);
+        } else if(op == '*') {
+            // MUL xx (05xx)
+            printf("05%02x\n", (uint8_t)x);
         }
     }
 
