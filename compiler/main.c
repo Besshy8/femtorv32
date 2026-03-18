@@ -39,7 +39,7 @@ int main(void) {
     int x0 = 0;
     if (!scan_int(c, &x0)) return 0;
 
-    // MOV xx (01xx)
+    // PUSH xx (01xx)
     printf("01%02x\n", (uint8_t)x0);
 
     for (;;) {
@@ -53,14 +53,20 @@ int main(void) {
         if (!scan_int(c2, &x)) break;
 
         if (op == '-') {
-            // SUB xx (04xx)
-            printf("04%02x\n", (uint8_t)x);
+            // PUSH XX (01xx)
+            printf("01%02x\n", (uint8_t)x);
+            // SUB (04)
+            printf("0400\n");
         } else if(op == '+') {
-            // ADD xx (03xx)
-            printf("03%02x\n", (uint8_t)x);
+            // PUSH XX (01xx)
+            printf("01%02x\n", (uint8_t)x);
+            // ADD (03)
+            printf("0300\n");
         } else if(op == '*') {
-            // MUL xx (05xx)
-            printf("05%02x\n", (uint8_t)x);
+            // PUSH XX (01xx)
+            printf("01%02x\n", (uint8_t)x);
+            // MUL (05)
+            printf("0500\n");
         }
     }
 
