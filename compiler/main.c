@@ -1,76 +1,105 @@
 #include <stdio.h>
 #include <ctype.h>
 #include <stdint.h>
+#include <stdlib.h>
 
-static int skip_spaces(void) {
-    int c;
-    while ((c = getchar()) != EOF) {
-        if (!isspace(c)) return c;
-    }
-    return EOF;
+static int cur = ' ';
+
+static void next_char(void) {
+    cur = getchar(); // stdinから1文字読む
 }
 
-static int scan_int(int first_c, int *out) {
+static void skip_spaces(void) {
+    while (cur == ' ' || cur == '\t' || cur == '\r') {
+        next_char();
+    }
+}
+
+static int read_number(void) {
+    skip_spaces();
+
+    if (!isdigit(cur)) {
+        fprintf(stderr, "number expected\n");
+        exit(1);
+    }
+
     int x = 0;
-    int c = first_c;
-    if (!isdigit(c)) return 0;
-
-    while (isdigit(c)) {
-        x = x * 10 + (c - '0');
-        c = getchar();
+    while (isdigit(cur)) {
+        x = x * 10 + (cur - '0');
+        next_char(); // curを1進める
     }
-    if (c != EOF) ungetc(c, stdin);
-    *out = x;
-    return 1;
+    return x;
 }
 
-static int scan_op_or_eof(char *out_op) {
-    int c = skip_spaces();
-    if (c == EOF) return 0;
-    if (c == '+' || c == '-' || c == '*') { *out_op = (char)c; return 1; }
-    ungetc(c, stdin);
-    return 0;
+static void emit_push(int x) {
+    printf("01%02x\n", (uint8_t)x);
+}
+
+static void emit_add(void) {
+    printf("0300\n");
+}
+
+static void emit_sub(void) {
+    printf("0400\n");
+}
+
+static void emit_mul(void) {
+    printf("0500\n");
+}
+
+static void emit_out(void) {
+    printf("0200\n");
+}
+
+// term = number ('*' number)* (*が続く限り処理を続ける)
+// e.g 3*4
+static void parse_term(void) {
+    int x = read_number();
+    emit_push(x); // PUSH 3
+
+    skip_spaces();
+    while (cur == '*') {
+        next_char();             
+        x = read_number(); 
+        emit_push(x); // PUSH 4
+        emit_mul();   // MUL
+        skip_spaces();
+    }
+}
+
+// expr = term (('+'|'-') term)* 
+static void parse_expr(void) {
+    parse_term();
+
+    skip_spaces();
+    while (cur == '+' || cur == '-') {
+        int op = cur;
+        next_char();             
+        parse_term();
+
+        if (op == '+') { // 後置記法
+            emit_add();
+        } else {
+            emit_sub();
+        }
+        skip_spaces();
+    }
 }
 
 int main(void) {
-    int c = skip_spaces();
-    if (c == EOF) return 0;
+    next_char();     // 最初の1文字を読む
+    skip_spaces();
 
-    int x0 = 0;
-    if (!scan_int(c, &x0)) return 0;
+    if (cur == EOF) return 0;
 
-    // PUSH xx (01xx)
-    printf("01%02x\n", (uint8_t)x0);
+    parse_expr();
 
-    for (;;) {
-        char op;
-        if (!scan_op_or_eof(&op)) break;
-
-        int c2 = skip_spaces();
-        if (c2 == EOF) break;
-
-        int x = 0;
-        if (!scan_int(c2, &x)) break;
-
-        if (op == '-') {
-            // PUSH XX (01xx)
-            printf("01%02x\n", (uint8_t)x);
-            // SUB (04)
-            printf("0400\n");
-        } else if(op == '+') {
-            // PUSH XX (01xx)
-            printf("01%02x\n", (uint8_t)x);
-            // ADD (03)
-            printf("0300\n");
-        } else if(op == '*') {
-            // PUSH XX (01xx)
-            printf("01%02x\n", (uint8_t)x);
-            // MUL (05)
-            printf("0500\n");
-        }
+    skip_spaces();
+    if (cur != EOF && cur != '\n') {
+        fprintf(stderr, "unexpected character: %c\n", cur);
+        return 1;
     }
 
-    // OUT (0200)
-    printf("0200\n");
+    emit_out(); // 0200
     return 0;
 }
