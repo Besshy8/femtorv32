@@ -2,6 +2,11 @@
 #include <ctype.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <assert.h>
+
+static void parse_expr(void);
+static void parse_term(void);
+static void parse_factor(void);
 
 static int cur = ' ';
 
@@ -51,17 +56,29 @@ static void emit_out(void) {
     printf("0200\n");
 }
 
-// term = number ('*' number)* (*が続く限り処理を続ける)
+
+// factor = '(' expr ')' | number
+static void parse_factor(void) {
+    if (cur == '(') {
+        next_char(); // skip '('
+        parse_expr();
+        assert(cur == ')'); // ')'が来なければエラー
+        next_char(); // skip ')'
+    } else {
+        int x = read_number();
+        emit_push(x);
+    }
+}
+
+// term = factor ('*' factor)* (*が続く限り処理を続ける)
 // e.g 3*4
 static void parse_term(void) {
-    int x = read_number();
-    emit_push(x); // PUSH 3
+    parse_factor();
 
     skip_spaces();
     while (cur == '*') {
         next_char();             
-        x = read_number(); 
-        emit_push(x); // PUSH 4
+        parse_factor();
         emit_mul();   // MUL
         skip_spaces();
     }
