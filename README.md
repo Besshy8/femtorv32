@@ -14,10 +14,11 @@ Aim to create original ISA and compiler.
 
 |Mnemonic|Machine code|Explanation|
 |:------:|:----------:|:---------:|
-| MOV xx | 0x01xx     | load xx to reg0|
-| OUT    | 0x02xx     | display reg0 value|
-| ADD xx | 0x03xx     | add xx to reg0|
-| SUB xx | 0x04xx     | substruct xx from reg0|
-| MUL xx | 0x05xx.    | multiple xx from reg0 |
+| PUSH xx | 0x01xx     | load xx to stack|
+| OUT    | 0x02xx     | display stack_top value|
+| ADD xx | 0x03xx     | add stack_top velue to the second|
+| SUB xx | 0x04xx     | substruct stack_top value from the second|
+| MUL xx | 0x05xx.    | multiple stack_top velue from the second|
+|  POP   | 0x06xx     |  unload stack_top value   |
 | END    | 0xFFFF     | finish verilog code|
 ###### xx is any 8bit value
